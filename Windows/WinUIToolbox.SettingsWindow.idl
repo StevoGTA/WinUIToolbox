@@ -1,0 +1,28 @@
+//----------------------------------------------------------------------------------------------------------------------
+//	WinUIToolbox.SettingsWindow.idl			©2026 Stevo Brock		All rights reserved.
+//----------------------------------------------------------------------------------------------------------------------
+
+//----------------------------------------------------------------------------------------------------------------------
+// MARK: WinUIToolbox namespace
+namespace WinUIToolbox {
+
+	//------------------------------------------------------------------------------------------------------------------
+	// MARK: SettingsWindowPaneCreator
+	delegate Microsoft.UI.Xaml.UIElement SettingsWindowPaneCreator();
+
+	//------------------------------------------------------------------------------------------------------------------
+	// MARK: SettingsWindow
+	[default_interface]
+	runtimeclass SettingsWindow : Microsoft.UI.Xaml.Window {
+						// Lifecycle methods
+						SettingsWindow();
+
+						// Class methods
+		static	void	SetIconURI(String iconURI);
+
+		static	String	RegisterPane(String title, String glyph, SettingsWindowPaneCreator paneCreator);
+
+		static	void	Show();
+		static	void	SelectPane(String identifier);
+	}
+}

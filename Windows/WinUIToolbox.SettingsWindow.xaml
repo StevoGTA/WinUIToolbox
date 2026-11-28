@@ -1,0 +1,26 @@
+<!--
+	WinUIToolbox.SettingsWindow.xaml			©2026 Stevo Brock		All rights reserved.
+-->
+
+<Window
+		x:Class="WinUIToolbox.SettingsWindow"
+		xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+		xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+	<!-- Mica behind it, as Windows' own Settings -->
+	<Window.SystemBackdrop>
+		<MicaBackdrop/>
+	</Window.SystemBackdrop>
+
+	<!-- The title bar above the sidebar of panes and the chosen pane - the window opens at the minimum size -->
+	<Grid RowDefinitions="Auto, *" MinWidth="900" MinHeight="652">
+		<TitleBar x:Name="mTitleBar"/>
+
+		<NavigationView x:Name="mNavigationView" Grid.Row="1" PaneDisplayMode="Left" IsSettingsVisible="False"
+				IsBackButtonVisible="Collapsed" IsPaneToggleButtonVisible="False" OpenPaneLength="240">
+			<!-- Each pane's content is added here the first time it is shown -->
+			<Grid x:Name="mContentGrid"/>
+		</NavigationView>
+	</Grid>
+
+</Window>

@@ -1,8 +1,8 @@
 //----------------------------------------------------------------------------------------------------------------------
-//	BorderedView.xaml.cpp			©2024 Stevo Brock		All rights reserved.
+//	WinUIToolbox.BorderedView.xaml.cpp			©2024 Stevo Brock		All rights reserved.
 //----------------------------------------------------------------------------------------------------------------------
 
-#include "BorderedView.xaml.h"
+#include "WinUIToolbox.BorderedView.xaml.h"
 
 #include "winrt\Microsoft.UI.Xaml.Controls.h"
 #include "winrt\Windows.Foundation.h"
