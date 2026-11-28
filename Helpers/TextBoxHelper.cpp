@@ -79,7 +79,7 @@ TextBoxHelper& TextBoxHelper::setTextFilterProc(std::function<hstring(const hstr
 					textBox.Text(filteredString);
 					sTextBoxInUpdate = nullptr;
 
-					// Caret to end (setting Text resets it to the start; macOS leaves it at the end)
+					// Caret to end (setting Text resets it to the start)
 					textBox.SelectionStart((int32_t) filteredString.size());
 					textBox.SelectionLength(0);
 

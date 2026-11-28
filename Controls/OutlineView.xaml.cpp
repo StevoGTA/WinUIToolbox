@@ -1939,7 +1939,7 @@ void OutlineView::Internals::updateRowVisuals(RealizedRow& realizedRow)
 	bool	isSelected = isRowSelected(realizedRow.mRow);
 	bool	isHovered = mHoveredRow.has_value() && (*mHoveredRow == realizedRow.mRow);
 
-	// Update - odd rows carry the alternating background, and the selection covers it as on macOS
+	// Update - odd rows carry the alternating background, and the selection covers it
 	realizedRow.mBackgroundRect.Fill(mAlternatingRowBackgroundBrush);
 	realizedRow.mBackgroundRect.Visibility(
 			((mAlternatingRowBackgroundBrush != nullptr) && ((realizedRow.mRow & 1) == 1) && !isSelected) ?
