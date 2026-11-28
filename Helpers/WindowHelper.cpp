@@ -690,10 +690,12 @@ void WindowHelper::note(Window window)
 	Internals::mWindows.push_back(window);
 
 	// Set closed proc
-	WindowHelper(window).setClosedProc([window](){
-		// Remove
-		Internals::mWindows.erase(find(Internals::mWindows.begin(), Internals::mWindows.end(), window));
-	});
+	WindowHelper(window).setClosedProc(
+			[weakWindow = winrt::make_weak(window)](){
+				// Remove
+				Window	closedWindow = weakWindow.get();
+				Internals::mWindows.erase(find(Internals::mWindows.begin(), Internals::mWindows.end(), closedWindow));
+			});
 
 	// Keep the content from getting smaller than its MinWidth / MinHeight - Windows asks at every resize
 	//	(WM_GETMINMAXINFO), so the minimum is always worked out at the window's current scale

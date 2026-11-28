@@ -219,10 +219,12 @@ void SettingsWindow::Show()
 			overlappedPresenter.Restore();
 		settingsWindow.Activate();
 	} else {
-		// Create and present - it is retained while open, and released when closed
+		// Create and present
 		settingsWindow = winrt::make<SettingsWindow>();
 		Internals::mOpenSettingsWindow = winrt::make_weak(settingsWindow);
-		WindowHelper(settingsWindow).present();
+		WindowHelper(settingsWindow)
+				.setClosedProc([](){ Internals::mOpenSettingsWindow = nullptr; })
+				.present();
 	}
 }
 
