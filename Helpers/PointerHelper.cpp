@@ -146,11 +146,12 @@ class PointerHelper::Internals {
 									mPressedCount, mSentOnDragged ? kReleasedReasonDragEnd : kReleasedReasonPressEnd,
 									pointerRoutedEventArgs.KeyModifiers());
 
+							// Update
+							mPressedButtons = static_cast<Buttons>(0);
+							mSentOnDragged = false;
+
 							// Release pointer
 							uiElement.ReleasePointerCapture(pointerRoutedEventArgs.Pointer());
-
-							// Update
-							mSentOnDragged = false;
 						});
 				uiElement.PointerCanceled(
 						[this](const IInspectable& sender, const PointerRoutedEventArgs& pointerRoutedEventArgs){
@@ -161,7 +162,7 @@ class PointerHelper::Internals {
 							mPromotePressedToDragDispatchTimer.Stop();
 
 							// Check if pressed
-							if (mPressedCount > 0) {
+							if (mPressedButtons != static_cast<Buttons>(0)) {
 								// Call proc
 								mReleasedProc(pointerRoutedEventArgs.GetCurrentPoint(uiElement).Position(),
 										mPressedButtons, mPressedCount,
@@ -169,10 +170,33 @@ class PointerHelper::Internals {
 										pointerRoutedEventArgs.KeyModifiers());
 							}
 
+							// Update
+							mPressedButtons = static_cast<Buttons>(0);
+							mPressedCount = 0;
+							mSentOnDragged = false;
+
 							// Release pointer
 							uiElement.ReleasePointerCapture(pointerRoutedEventArgs.Pointer());
+						});
+				uiElement.PointerCaptureLost(
+						[this](const IInspectable& sender, const PointerRoutedEventArgs& pointerRoutedEventArgs){
+							// Setup
+							auto	uiElement = sender.as<UIElement>();
+
+							// Suspend timer
+							mPromotePressedToDragDispatchTimer.Stop();
+
+							// Check if pressed
+							if (mPressedButtons != static_cast<Buttons>(0)) {
+								// Call proc
+								mReleasedProc(pointerRoutedEventArgs.GetCurrentPoint(uiElement).Position(),
+										mPressedButtons, mPressedCount,
+										mSentOnDragged ? kReleasedReasonDragEnd : kReleasedReasonPressEnd,
+										pointerRoutedEventArgs.KeyModifiers());
+							}
 
 							// Update
+							mPressedButtons = static_cast<Buttons>(0);
 							mPressedCount = 0;
 							mSentOnDragged = false;
 						});
