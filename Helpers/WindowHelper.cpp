@@ -51,28 +51,30 @@ class WindowHelper::Internals {
 													LRESULT	result = ::DefSubclassProc(hWnd, message, wParam, lParam);
 
 													// Setup - the content size in physical pixels at the window's
-													//	current scale, grown by the window's own frame at that scale.
-													//	Asked at every resize, so it always matches the display.
-													UINT	dpi = ::GetDpiForWindow(hWnd);
-													double	scale = (double) dpi / (double) USER_DEFAULT_SCREEN_DPI;
+													//	current scale, grown by the window's actual frame (which
+													//	has no title bar when the content draws its own).  Asked at
+													//	every resize, so it always matches the display.
+													double	scale =
+																	(double) ::GetDpiForWindow(hWnd) /
+																			(double) USER_DEFAULT_SCREEN_DPI;
 
-													RECT	rect;
-													rect.left = 0;
-													rect.top = 0;
-													rect.right = (LONG) std::ceil(minimumContentSize.mWidth * scale);
-													rect.bottom = (LONG) std::ceil(minimumContentSize.mHeight * scale);
-													::AdjustWindowRectExForDpi(&rect,
-															(DWORD) ::GetWindowLongPtrW(hWnd, GWL_STYLE), FALSE,
-															(DWORD) ::GetWindowLongPtrW(hWnd, GWL_EXSTYLE), dpi);
+													RECT	windowRect;
+													RECT	clientRect;
+													::GetWindowRect(hWnd, &windowRect);
+													::GetClientRect(hWnd, &clientRect);
 
 													// Update
 													MINMAXINFO*	minMaxInfo = (MINMAXINFO*) lParam;
 													minMaxInfo->ptMinTrackSize.x =
-															(std::max)(minMaxInfo->ptMinTrackSize.x, rect.right -
-																	rect.left);
+															(std::max)(minMaxInfo->ptMinTrackSize.x,
+																	(LONG) std::ceil(minimumContentSize.mWidth * scale) +
+																			(windowRect.right - windowRect.left) -
+																			(clientRect.right - clientRect.left));
 													minMaxInfo->ptMinTrackSize.y =
-															(std::max)(minMaxInfo->ptMinTrackSize.y, rect.bottom -
-																	rect.top);
+															(std::max)(minMaxInfo->ptMinTrackSize.y,
+																	(LONG) std::ceil(minimumContentSize.mHeight * scale) +
+																			(windowRect.bottom - windowRect.top) -
+																			(clientRect.bottom - clientRect.top));
 
 													return result;
 												}
@@ -159,10 +161,14 @@ WindowHelper& WindowHelper::sizeToContent()
 
 	// Resize
 	winrt::Windows::Foundation::Size	desiredSize = content.DesiredSize();
-	AppWindow::GetFromWindowId(winrt::Microsoft::UI::GetWindowIdFromWindow(mInternals->mHWnd))
-			.ResizeClient(
-					SizeInt32{(int32_t) std::ceil(desiredSize.Width * scale),
-							(int32_t) std::ceil(desiredSize.Height * scale)});
+	AppWindow							appWindow =
+												AppWindow::GetFromWindowId(
+														winrt::Microsoft::UI::GetWindowIdFromWindow(mInternals->mHWnd));
+	SizeInt32							size = appWindow.Size();
+	SizeInt32							clientSize = appWindow.ClientSize();
+	appWindow.Resize(
+			SizeInt32{(int32_t) std::ceil(desiredSize.Width * scale) + size.Width - clientSize.Width,
+					(int32_t) std::ceil(desiredSize.Height * scale) + size.Height - clientSize.Height});
 
 	return *this;
 }
@@ -179,13 +185,17 @@ WindowHelper& WindowHelper::sizeToMinimumContentSize()
 
 	double		scale = (double) ::GetDpiForWindow(mInternals->mHWnd) / (double) USER_DEFAULT_SCREEN_DPI;
 	AppWindow	appWindow = AppWindow::GetFromWindowId(winrt::Microsoft::UI::GetWindowIdFromWindow(mInternals->mHWnd));
+	SizeInt32	size = appWindow.Size();
 	SizeInt32	clientSize = appWindow.ClientSize();
 
-	// Resize - a dimension without a minimum keeps its current size
-	appWindow.ResizeClient(
+	// Resize
+	appWindow.Resize(
 			SizeInt32{
-					(content.MinWidth() > 0.0) ? (int32_t) std::ceil(content.MinWidth() * scale) : clientSize.Width,
-					(content.MinHeight() > 0.0) ? (int32_t) std::ceil(content.MinHeight() * scale) : clientSize.Height});
+					(content.MinWidth() > 0.0) ?
+							(int32_t) std::ceil(content.MinWidth() * scale) + size.Width - clientSize.Width : size.Width,
+					(content.MinHeight() > 0.0) ?
+							(int32_t) std::ceil(content.MinHeight() * scale) + size.Height - clientSize.Height :
+							size.Height});
 
 	return *this;
 }
