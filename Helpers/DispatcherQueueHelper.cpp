@@ -4,6 +4,10 @@
 
 #include "DispatcherQueueHelper.h"
 
+#include <windows.h>
+
+#include <Microsoft.UI.Dispatching.Interop.h>
+
 using namespace winrt;
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -55,4 +59,30 @@ DispatcherQueueHelper& DispatcherQueueHelper::tryEnqueueAfterMilliseconds(std::f
 	}).detach();
 
 	return *this;
+}
+
+// MARK: Class methods
+
+//----------------------------------------------------------------------------------------------------------------------
+void DispatcherQueueHelper::runMessageLoopWhile(const std::function<bool()>& shouldContinueProc)
+//----------------------------------------------------------------------------------------------------------------------
+{
+	// Run while should continue
+	while (shouldContinueProc()) {
+		// Get the next message
+		MSG		msg;
+		BOOL	result = ::GetMessageW(&msg, nullptr, 0, 0);
+		if (result == 0) {
+			// Quit
+			::PostQuitMessage((int) msg.wParam);
+			break;
+		} else if (result == -1)
+			// Error
+			break;
+		else if (!::ContentPreTranslateMessage(&msg)) {
+			// Dispatch
+			::TranslateMessage(&msg);
+			::DispatchMessageW(&msg);
+		}
+	}
 }

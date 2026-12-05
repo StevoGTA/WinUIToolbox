@@ -4,7 +4,7 @@
 
 #include "WinUIToolbox.SettingsWindow.xaml.h"
 
-#include "WindowHelper.h"
+#include "SingleInstanceWindowManager.h"
 
 #include "winrt\Microsoft.UI.Windowing.h"
 #include "winrt\Microsoft.UI.Xaml.Controls.h"
@@ -28,8 +28,6 @@ using NavigationView = winrt::Microsoft::UI::Xaml::Controls::NavigationView;
 using NavigationViewItem = winrt::Microsoft::UI::Xaml::Controls::NavigationViewItem;
 using NavigationViewSelectionChangedEventArgs =
 		winrt::Microsoft::UI::Xaml::Controls::NavigationViewSelectionChangedEventArgs;
-using OverlappedPresenter = winrt::Microsoft::UI::Windowing::OverlappedPresenter;
-using OverlappedPresenterState = winrt::Microsoft::UI::Windowing::OverlappedPresenterState;
 using UIElement = winrt::Microsoft::UI::Xaml::UIElement;
 using Uri = winrt::Windows::Foundation::Uri;
 using Visibility = winrt::Microsoft::UI::Xaml::Visibility;
@@ -50,18 +48,6 @@ class SettingsWindow::Internals {
 	public:
 				Internals(SettingsWindow& settingsWindow) : mSettingsWindow(settingsWindow) {}
 
-		void	addItem(const Pane& pane)
-					{
-						// Add sidebar item
-						FontIcon	fontIcon;
-						fontIcon.Glyph(pane.mGlyph);
-
-						NavigationViewItem	navigationViewItem;
-						navigationViewItem.Content(winrt::box_value(pane.mTitle));
-						navigationViewItem.Icon(fontIcon);
-						navigationViewItem.Tag(winrt::box_value(pane.mIdentifier));
-						mSettingsWindow.mNavigationView().MenuItems().Append(navigationViewItem);
-					}
 		void	showPane(const winrt::hstring& identifier)
 					{
 						// Store
@@ -104,19 +90,17 @@ class SettingsWindow::Internals {
 						}
 					}
 
-				SettingsWindow&											mSettingsWindow;
-				std::map<winrt::hstring, UIElement>						mContents;
+		static	std::vector<Pane>					mPanes;
+		static	winrt::hstring						mCurrentPaneIdentifier;
+		static	winrt::hstring						mIconURI;
 
-		static	std::vector<Pane>										mPanes;
-		static	winrt::hstring											mCurrentPaneIdentifier;
-		static	winrt::hstring											mIconURI;
-		static	winrt::weak_ref<winrt::WinUIToolbox::SettingsWindow>	mOpenSettingsWindow;
+				SettingsWindow&						mSettingsWindow;
+				std::map<winrt::hstring, UIElement>	mContents;
 };
 
-std::vector<SettingsWindow::Internals::Pane>			SettingsWindow::Internals::mPanes;
-winrt::hstring											SettingsWindow::Internals::mCurrentPaneIdentifier;
-winrt::hstring											SettingsWindow::Internals::mIconURI;
-winrt::weak_ref<winrt::WinUIToolbox::SettingsWindow>	SettingsWindow::Internals::mOpenSettingsWindow;
+std::vector<SettingsWindow::Internals::Pane>	SettingsWindow::Internals::mPanes;
+winrt::hstring									SettingsWindow::Internals::mCurrentPaneIdentifier;
+winrt::hstring									SettingsWindow::Internals::mIconURI;
 
 //----------------------------------------------------------------------------------------------------------------------
 //----------------------------------------------------------------------------------------------------------------------
@@ -145,9 +129,17 @@ SettingsWindow::SettingsWindow()
 		mTitleBar().IconSource(imageIconSource);
 	}
 
-	for (auto const& pane : Internals::mPanes)
+	for (auto const& pane : Internals::mPanes) {
 		// Add sidebar item
-		mInternals->addItem(pane);
+		FontIcon	fontIcon;
+		fontIcon.Glyph(pane.mGlyph);
+
+		NavigationViewItem	navigationViewItem;
+		navigationViewItem.Content(winrt::box_value(pane.mTitle));
+		navigationViewItem.Icon(fontIcon);
+		navigationViewItem.Tag(winrt::box_value(pane.mIdentifier));
+		mNavigationView().MenuItems().Append(navigationViewItem);
+	}
 	mNavigationView().SelectionChanged(
 			[this](const NavigationView& sender,
 					const NavigationViewSelectionChangedEventArgs& navigationViewSelectionChangedEventArgs){
@@ -187,12 +179,6 @@ winrt::hstring SettingsWindow::RegisterPane(const hstring& title, const hstring&
 	// Add pane
 	Internals::mPanes.push_back(Internals::Pane{identifier, title, glyph, paneCreator});
 
-	// Check if open
-	WinUIToolbox::SettingsWindow	settingsWindow = Internals::mOpenSettingsWindow.get();
-	if (settingsWindow != nullptr)
-		// Add sidebar item
-		winrt::get_self<SettingsWindow>(settingsWindow)->mInternals->addItem(Internals::mPanes.back());
-
 	return identifier;
 }
 
@@ -208,37 +194,20 @@ void SettingsWindow::SetIconURI(const hstring& iconURI)
 void SettingsWindow::Show()
 //----------------------------------------------------------------------------------------------------------------------
 {
-	// Check if already open
-	WinUIToolbox::SettingsWindow	settingsWindow = Internals::mOpenSettingsWindow.get();
-	if (settingsWindow != nullptr) {
-		// Bring forward, restoring if minimized
-		OverlappedPresenter	overlappedPresenter = settingsWindow.AppWindow().Presenter().try_as<OverlappedPresenter>();
-		if ((overlappedPresenter != nullptr) &&
-				(overlappedPresenter.State() == OverlappedPresenterState::Minimized))
-			// Restore
-			overlappedPresenter.Restore();
-		settingsWindow.Activate();
-	} else {
-		// Create and present
-		settingsWindow = winrt::make<SettingsWindow>();
-		Internals::mOpenSettingsWindow = winrt::make_weak(settingsWindow);
-		WindowHelper(settingsWindow)
-				.setClosedProc([](){ Internals::mOpenSettingsWindow = nullptr; })
-				.present();
-	}
+	// Show
+	SingleInstanceWindowManager::show<WinUIToolbox::SettingsWindow>([](){ return winrt::make<SettingsWindow>(); });
 }
 
 //----------------------------------------------------------------------------------------------------------------------
 void SettingsWindow::SelectPane(const hstring& identifier)
 //----------------------------------------------------------------------------------------------------------------------
 {
-	// Check if open
-	WinUIToolbox::SettingsWindow	settingsWindow = Internals::mOpenSettingsWindow.get();
-	if (settingsWindow != nullptr)
-		// Show
-		winrt::get_self<SettingsWindow>(settingsWindow)->mInternals->showPane(identifier);
-	else if (std::any_of(Internals::mPanes.begin(), Internals::mPanes.end(),
+	// Check if have pane
+	if (std::any_of(Internals::mPanes.begin(), Internals::mPanes.end(),
 			[&identifier](const Internals::Pane& pane){ return pane.mIdentifier == identifier; }))
-		// Show when next open
-		Internals::mCurrentPaneIdentifier = identifier;
+		// Show the window, then the pane
+		winrt::get_self<SettingsWindow>(
+						SingleInstanceWindowManager::show<WinUIToolbox::SettingsWindow>(
+								[](){ return winrt::make<SettingsWindow>(); }))->
+				mInternals->showPane(identifier);
 }

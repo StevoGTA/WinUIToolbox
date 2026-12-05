@@ -30,6 +30,9 @@ class DispatcherQueueHelper {
 					DispatcherQueueHelper&	tryEnqueueAfterMilliseconds(std::function<void()> proc,
 													long long milliseconds);
 
+											// Class methods
+		static		void					runMessageLoopWhile(const std::function<bool()>& shouldContinueProc);
+
 	// Properties
 	private:
 		Internals*	mInternals;
