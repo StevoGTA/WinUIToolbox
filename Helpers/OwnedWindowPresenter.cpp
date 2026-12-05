@@ -177,7 +177,8 @@ class OwnedWindowPresenter::Internals {
 		Internals(Window window) :
 			mWindow(window),
 					mModal(true), mSmokeLayerOpacity(0.6),
-					mPlacement(OwnedWindowPresenter::Placement::kCenteredBelowOwnerTitleBar)
+					mPlacement(OwnedWindowPresenter::Placement::kCenteredBelowOwnerTitleBar), mCommitProc([](){}),
+					mCancelProc([](){})
 			{}
 
 		Window							mWindow;
@@ -293,7 +294,7 @@ void OwnedWindowPresenter::presentFrom(XamlRoot ownerXamlRoot)
 
 	// Wire optional Commit / Cancel buttons if present in the content (before sizing may rehost the content).
 	FrameworkElement	content = window.Content().try_as<FrameworkElement>();
-	if ((content != nullptr) && mInternals->mCommitProc) {
+	if (content != nullptr) {
 		// Commit button (optional)
 		Button	commitButton = content.FindName(L"mCommitButton").try_as<Button>();
 		if (commitButton != nullptr) {
@@ -311,7 +312,7 @@ void OwnedWindowPresenter::presentFrom(XamlRoot ownerXamlRoot)
 			commitButton.KeyboardAcceleratorPlacementMode(KeyboardAcceleratorPlacementMode::Hidden);
 		}
 	}
-	if ((content != nullptr) && mInternals->mCancelProc) {
+	if (content != nullptr) {
 		// Cancel button (optional)
 		Button	cancelButton = content.FindName(L"mCancelButton").try_as<Button>();
 		if (cancelButton != nullptr) {

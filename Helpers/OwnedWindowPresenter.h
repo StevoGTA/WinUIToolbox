@@ -26,9 +26,10 @@ using XamlRoot = winrt::Microsoft::UI::Xaml::XamlRoot;
 
 	Modal (the default) covers the owner's content with a smoke layer that blocks it until the window closes.
 
-	A commit proc is called by the button named mCommitButton in the window's content, and by Enter; a cancel proc by
-		the button named mCancelButton, and by Escape.  The window closes after either.  Without the proc, the button
-		is left alone.  A closed proc is called once the window has closed, however that came about.
+	The button named mCommitButton in the window's content, and Enter, call the commit proc; the button named
+		mCancelButton, and Escape, call the cancel proc.  The window closes after either.  Both procs are optional -
+		without one, its button just closes the window.  A closed proc is called once the window has closed, however
+		that came about.
 */
 
 class OwnedWindowPresenter {
