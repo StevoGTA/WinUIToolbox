@@ -13,6 +13,7 @@
 using Brush = winrt::Microsoft::UI::Xaml::Media::Brush;
 using Color = winrt::Windows::UI::Color;
 using Grid = winrt::Microsoft::UI::Xaml::Controls::Grid;
+using GridLength = winrt::Microsoft::UI::Xaml::GridLength;
 using SolidColorBrush = winrt::Microsoft::UI::Xaml::Media::SolidColorBrush;
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -27,13 +28,21 @@ class GridHelper : public FrameworkElementHelper<Grid, GridHelper> {
 
 								// Instance methods
 					GridHelper&	add(UIElement uiElement, int columnIndex, int rowIndex);
+					GridHelper&	addColumnDefinition(const GridLength& width);
+					GridHelper&	addRowDefinition(const GridLength& height);
 
 					GridHelper&	setBorderBrush(const Brush& brush)
 									{ getGrid().BorderBrush(brush); return *this; }
 					GridHelper&	setBorderBrush(const Color& color)
 									{ getGrid().BorderBrush(SolidColorBrush(color)); return *this; }
 
+					GridHelper&	setColumnSpacing(double spacing)
+									{ getGrid().ColumnSpacing(spacing); return *this; }
+
 					GridHelper&	setEnabled(bool enabled);
+
+					GridHelper&	setRowSpacing(double spacing)
+									{ getGrid().RowSpacing(spacing); return *this; }
 
 					Grid		getGrid() const
 									{ return getFrameworkElement(); }

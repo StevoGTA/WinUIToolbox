@@ -8,7 +8,9 @@
 
 #include "winrt\Windows.Foundation.Collections.h"
 
+using ColumnDefinition = winrt::Microsoft::UI::Xaml::Controls::ColumnDefinition;
 using Control = winrt::Microsoft::UI::Xaml::Controls::Control;
+using RowDefinition = winrt::Microsoft::UI::Xaml::Controls::RowDefinition;
 using StackPanel = winrt::Microsoft::UI::Xaml::Controls::StackPanel;
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -26,6 +28,34 @@ GridHelper& GridHelper::add(UIElement uiElement, int columnIndex, int rowIndex)
 	// Setup
 	uiElement.SetValue(Grid::ColumnProperty(), winrt::box_value(columnIndex));
 	uiElement.SetValue(Grid::RowProperty(), winrt::box_value(rowIndex));
+
+	return *this;
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+GridHelper& GridHelper::addColumnDefinition(const GridLength& width)
+//----------------------------------------------------------------------------------------------------------------------
+{
+	// Setup
+	ColumnDefinition	columnDefinition;
+	columnDefinition.Width(width);
+
+	// Add
+	getGrid().ColumnDefinitions().Append(columnDefinition);
+
+	return *this;
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+GridHelper& GridHelper::addRowDefinition(const GridLength& height)
+//----------------------------------------------------------------------------------------------------------------------
+{
+	// Setup
+	RowDefinition	rowDefinition;
+	rowDefinition.Height(height);
+
+	// Add
+	getGrid().RowDefinitions().Append(rowDefinition);
 
 	return *this;
 }

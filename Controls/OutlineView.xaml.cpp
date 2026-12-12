@@ -4,6 +4,7 @@
 
 #include "OutlineView.xaml.h"
 
+#include "GridHelper.h"
 #include "OutlineViewCellProvider.h"
 #include "OutlineViewDataSource.h"
 #include "OutlineViewRowHeightProvider.h"
@@ -742,21 +743,11 @@ void OutlineView::Internals::buildChrome()
 
 	// Grid: content | vertical scrollbar
 	//       horizontal scrollbar | corner
-	RowDefinition	rowDefinition0;
-	rowDefinition0.Height(GridLengthHelper::FromValueAndType(1.0, GridUnitType::Star));
-	mOutlineView.RowDefinitions().Append(rowDefinition0);
-
-	RowDefinition	rowDefinition1;
-	rowDefinition1.Height(GridLengthHelper::Auto());
-	mOutlineView.RowDefinitions().Append(rowDefinition1);
-
-	ColumnDefinition	columnDefinition0;
-	columnDefinition0.Width(GridLengthHelper::FromValueAndType(1.0, GridUnitType::Star));
-	mOutlineView.ColumnDefinitions().Append(columnDefinition0);
-
-	ColumnDefinition	columnDefinition1;
-	columnDefinition1.Width(GridLengthHelper::Auto());
-	mOutlineView.ColumnDefinitions().Append(columnDefinition1);
+	GridHelper(mOutlineView)
+			.addRowDefinition(GridLengthHelper::FromValueAndType(1.0, GridUnitType::Star))
+			.addRowDefinition(GridLengthHelper::Auto())
+			.addColumnDefinition(GridLengthHelper::FromValueAndType(1.0, GridUnitType::Star))
+			.addColumnDefinition(GridLengthHelper::Auto());
 
 	// Content - a clipped border holding a grid the size of the content,
 	//	slid left and right by a transform for horizontal scrolling
