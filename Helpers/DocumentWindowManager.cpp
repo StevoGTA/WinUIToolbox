@@ -114,10 +114,18 @@ void DocumentWindowManager::add(Window window, CloseRequestProc closeRequestProc
 								weakDocumentWindowInfo.lock()),
 						sDocumentWindowInfos.end());
 
-				// Check if last
-				if (sDocumentWindowInfos.empty() && !sIsClosingAll)
-					// Exit
-					Application::Current().Exit();
+				// Check if closing all
+				if (sIsClosingAll)
+					// The caller of closeAll() decides what happens next
+					return;
+
+				// Queue the work on the next dispatcher queue tick
+				DispatcherQueue::GetForCurrentThread().TryEnqueue([](){
+					// Check if we should be exiting
+					if (sDocumentWindowInfos.empty() && !sIsClosingAll)
+						// Exit
+						Application::Current().Exit();
+				});
 			});
 }
 
