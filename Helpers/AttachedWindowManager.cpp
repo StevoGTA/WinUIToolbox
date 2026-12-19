@@ -53,20 +53,30 @@ void AttachedWindowInfo::sizeToContent() const
 		// Not measured yet
 		return;
 
-	double	scale = (double) ::GetDpiForWindow(mHWnd) / (double) USER_DEFAULT_SCREEN_DPI;
+	double		scale = (double) ::GetDpiForWindow(mHWnd) / (double) USER_DEFAULT_SCREEN_DPI;
+	AppWindow	appWindow = mWindow.AppWindow();
+	SizeInt32	windowSize = appWindow.Size();
+
+	// Get the window's own chrome - the window's size less the space its content takes.  Once laid out, that space is
+	//	the content root's actual size: the content extends into the title bar, so the client area does not tell.
+	//	Before then, it is the client area.
+	int32_t				chromeWidth;
+	int32_t				chromeHeight;
+	FrameworkElement	rootContent = mWindow.Content().try_as<FrameworkElement>();
+	if ((rootContent != nullptr) && (rootContent.ActualWidth() > 0.0) && (rootContent.ActualHeight() > 0.0)) {
+		// Laid out
+		chromeWidth = windowSize.Width - (int32_t) std::lround(rootContent.ActualWidth() * scale);
+		chromeHeight = windowSize.Height - (int32_t) std::lround(rootContent.ActualHeight() * scale);
+	} else {
+		// Not laid out yet
+		SizeInt32	clientSize = appWindow.ClientSize();
+		chromeWidth = windowSize.Width - clientSize.Width;
+		chromeHeight = windowSize.Height - clientSize.Height;
+	}
 
 	// Get the room on screen - the work area, less the window's own chrome
 	MONITORINFO	monitorInfo{sizeof(MONITORINFO)};
 	::GetMonitorInfoW(::MonitorFromWindow(mHWnd, MONITOR_DEFAULTTONEAREST), &monitorInfo);
-
-	RECT	windowRect;
-	::GetWindowRect(mHWnd, &windowRect);
-
-	RECT	clientRect;
-	::GetClientRect(mHWnd, &clientRect);
-
-	LONG	chromeWidth = (windowRect.right - windowRect.left) - (clientRect.right - clientRect.left);
-	LONG	chromeHeight = (windowRect.bottom - windowRect.top) - (clientRect.bottom - clientRect.top);
 
 	// Get the desired size in physical pixels, no larger than the room on screen
 	int32_t	width =
@@ -77,10 +87,9 @@ void AttachedWindowInfo::sizeToContent() const
 							(int32_t) (monitorInfo.rcWork.bottom - monitorInfo.rcWork.top - chromeHeight));
 
 	// Resize if needed
-	AppWindow	appWindow = mWindow.AppWindow();
-	SizeInt32	clientSize = appWindow.ClientSize();
-	if ((width != clientSize.Width) || (height != clientSize.Height))
-		appWindow.ResizeClient(SizeInt32{width, height});
+	SizeInt32	size{width + chromeWidth, height + chromeHeight};
+	if ((size.Width != windowSize.Width) || (size.Height != windowSize.Height))
+		appWindow.Resize(size);
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -187,9 +196,10 @@ Window AttachedWindowManager::show(const std::wstring& id, const std::function<W
 						std::numeric_limits<float>::infinity()});
 		attachedWindowInfo->sizeToContent();
 
-		// Host the content in a ScrollViewer
+		// Host the content in a ScrollViewer - it is measured without width or height limits, so its desired size does
+		//	not depend on the window's size, and it scrolls once that is more than the room on screen
 		ScrollViewer	scrollViewer;
-		scrollViewer.HorizontalScrollBarVisibility(ScrollBarVisibility::Disabled);
+		scrollViewer.HorizontalScrollBarVisibility(ScrollBarVisibility::Auto);
 		scrollViewer.VerticalScrollBarVisibility(ScrollBarVisibility::Auto);
 		window.Content(scrollViewer);
 		scrollViewer.Content(content);

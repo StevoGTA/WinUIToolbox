@@ -9,6 +9,8 @@
 #include "winrt\Microsoft.UI.Dispatching.h"
 #include "winrt\Windows.Foundation.h"
 
+#include <windows.h>
+
 using DispatcherTimer = winrt::Microsoft::UI::Xaml::DispatcherTimer;
 using IInspectable = winrt::Windows::Foundation::IInspectable;
 using time_point = std::chrono::steady_clock::time_point;
@@ -102,13 +104,22 @@ class PointerHelper::Internals {
 							if (properties.IsRightButtonPressed())
 								buttons = (Buttons) (buttons | kButtonsRight);
 
-							// Check for multiple press
+							// Check for multiple press - within the User's double-click time, and inside the User's
+							//	double-click rectangle centered on the previous press (taken at the default DPI, so in
+							//	view pixels like the position)
 							auto	now = std::chrono::steady_clock::now();
 							auto	deltaTime =
 											std::chrono::duration_cast<std::chrono::milliseconds>(
 													now - mLastPressedTimePoint).count();
-							if ((deltaTime < 500) && (std::abs(position.X - mPressedPoint.X) < 5 &&
-									(std::abs(position.Y - mPressedPoint.Y) < 5)))
+							double	halfWidth =
+											(double) ::GetSystemMetricsForDpi(SM_CXDOUBLECLK, USER_DEFAULT_SCREEN_DPI) /
+													2.0;
+							double	halfHeight =
+											(double) ::GetSystemMetricsForDpi(SM_CYDOUBLECLK, USER_DEFAULT_SCREEN_DPI) /
+													2.0;
+							if ((deltaTime <= (long long) ::GetDoubleClickTime()) &&
+									(std::abs(position.X - mPressedPoint.X) <= halfWidth) &&
+									(std::abs(position.Y - mPressedPoint.Y) <= halfHeight))
 								// Multiple press
 								mPressedCount++;
 							else
@@ -186,18 +197,22 @@ class PointerHelper::Internals {
 							// Suspend timer
 							mPromotePressedToDragDispatchTimer.Stop();
 
-							// Check if pressed
+							// Check if pressed - capture lost mid-press ends the press and any multiple press.
+							//	Capture is also lost when released, after the press has ended, which keeps the count
+							//	so the next press can make a multiple press.
 							if (mPressedButtons != static_cast<Buttons>(0)) {
 								// Call proc
 								mReleasedProc(pointerRoutedEventArgs.GetCurrentPoint(uiElement).Position(),
 										mPressedButtons, mPressedCount,
 										mSentOnDragged ? kReleasedReasonDragEnd : kReleasedReasonPressEnd,
 										pointerRoutedEventArgs.KeyModifiers());
+
+								// Update
+								mPressedCount = 0;
 							}
 
 							// Update
 							mPressedButtons = static_cast<Buttons>(0);
-							mPressedCount = 0;
 							mSentOnDragged = false;
 						});
 			}
