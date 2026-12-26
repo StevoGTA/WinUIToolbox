@@ -14,7 +14,7 @@ using namespace winrt::Microsoft::UI::Xaml;
 
 using CollectionChange = winrt::Windows::Foundation::Collections::CollectionChange;
 using ComboBoxItem = winrt::Microsoft::UI::Xaml::Controls::ComboBoxItem;
-template <typename T> using IObservableVector = winrt::Windows::Foundation::Collections::IObservableVector<T>;
+using IPropertyValue = winrt::Windows::Foundation::IPropertyValue;
 using IVectorChangedEventArgs = winrt::Windows::Foundation::Collections::IVectorChangedEventArgs;
 using KeyEventHandler = winrt::Microsoft::UI::Xaml::Input::KeyEventHandler;
 using KeyRoutedEventArgs = winrt::Microsoft::UI::Xaml::Input::KeyRoutedEventArgs;
@@ -23,6 +23,9 @@ using SelectionChangedEventArgs = winrt::Microsoft::UI::Xaml::Controls::Selectio
 using TappedEventHandler = winrt::Microsoft::UI::Xaml::Input::TappedEventHandler;
 using TappedRoutedEventArgs = winrt::Microsoft::UI::Xaml::Input::TappedRoutedEventArgs;
 using VirtualKey = winrt::Windows::System::VirtualKey;
+
+template <typename T>
+using IObservableVector = winrt::Windows::Foundation::Collections::IObservableVector<T>;
 
 //----------------------------------------------------------------------------------------------------------------------
 // MARK: Local data
@@ -333,6 +336,9 @@ bool ComboBoxHelper::selectItemWithTag(std::function<bool(const IInspectable& va
 		if (!tag->hasValue())
 			// No value
 			continue;
+		if (tag->getValue().try_as<IPropertyValue>())
+			// WinRT Boxed value
+			continue;
 
 		// Check tag
 		if (tagValueCompareProc(tag->getValue())) {
@@ -365,7 +371,7 @@ ComboBoxHelper& ComboBoxHelper::setDropDownOpenedProc(std::function<void()> proc
 //----------------------------------------------------------------------------------------------------------------------
 {
 	// Setup DropDownOpened
-	getComboBox().DropDownOpened([this, proc](const IInspectable& sender, const IInspectable&){ proc(); });
+	getComboBox().DropDownOpened([proc](const IInspectable& sender, const IInspectable&){ proc(); });
 
 	return *this;
 }
@@ -494,7 +500,7 @@ ComboBoxHelper& ComboBoxHelper::setSelectedValueChangedProc(std::function<void(c
 {
 	// Setup SelectionChanged
 	getComboBox().SelectionChanged(
-			[this, proc](const IInspectable& sender, const SelectionChangedEventArgs& selectionChangedEventArgs) {
+			[proc](const IInspectable& sender, const SelectionChangedEventArgs& selectionChangedEventArgs) {
 				// Check if handling events
 				if (sender == sComboBoxInUpdate)
 					return;
@@ -530,7 +536,7 @@ ComboBoxHelper& ComboBoxHelper::setSelectedIntValueChangedProc(std::function<voi
 {
 	// Setup SelectionChanged
 	getComboBox().SelectionChanged(
-			[this, proc](const IInspectable& sender, const SelectionChangedEventArgs& selectionChangedEventArgs) {
+			[proc](const IInspectable& sender, const SelectionChangedEventArgs& selectionChangedEventArgs) {
 				// Check if handling events
 				if (sender == sComboBoxInUpdate)
 					return;
@@ -563,7 +569,7 @@ ComboBoxHelper& ComboBoxHelper::setSelectionChangedProc(std::function<void()> pr
 {
 	// Setup SelectionChanged
 	getComboBox().SelectionChanged(
-			[this, proc](const IInspectable& sender, const SelectionChangedEventArgs& selectionChangedEventArgs) {
+			[proc](const IInspectable& sender, const SelectionChangedEventArgs& selectionChangedEventArgs) {
 				// Check if handling events
 				if (sender == sComboBoxInUpdate)
 					return;
