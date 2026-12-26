@@ -2379,7 +2379,7 @@ void OutlineView::Internals::pointerReleased(const Point& point)
 			if ((toIndex >= 0) && (toIndex != columnIndex) && (toIndex < (int) mColumns.size()))
 				// Move
 				moveColumn((uint32_t) columnIndex, (uint32_t) toIndex);
-		} else if (columnIndex < (int) mColumns.size())
+		} else if ((columnIndex < (int) mColumns.size()) && mColumns[columnIndex].mInfo.IsSortable)
 			// Click - sort
 			applySortDescriptors(
 					getSortDescriptorsForHeaderClick(std::wstring(mColumns[columnIndex].mInfo.Identifier)));

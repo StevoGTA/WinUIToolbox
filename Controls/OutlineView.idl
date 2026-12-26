@@ -45,6 +45,7 @@ namespace WinUIToolbox {
 		Double	MinWidth;
 		Double	MaxWidth;
 		Boolean	IsEditable;
+		Boolean	IsSortable;
 	};
 
 	//------------------------------------------------------------------------------------------------------------------

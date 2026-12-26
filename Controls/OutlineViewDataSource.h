@@ -47,7 +47,8 @@ class OutlineViewDataSource {
 		virtual	bool						isExpandable(const std::wstring& identifier) const = 0;
 
 		virtual	void						noteSortDescriptorsDidChange(
-													const std::vector<SortDescriptor>& sortDescriptors) = 0;
+													const std::vector<SortDescriptor>& sortDescriptors)
+												{}
 };
 
 //----------------------------------------------------------------------------------------------------------------------
