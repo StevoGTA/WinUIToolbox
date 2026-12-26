@@ -440,7 +440,10 @@ void OwnedWindowPresenter::presentFrom(XamlRoot ownerXamlRoot)
 
 	// When the window closes, revert the owner UI and delete the controller
 	std::function<void()>	closedProc = mInternals->mClosedProc;
-	window.Closed([ownedWindowController, closedProc](const IInspectable&, const WindowEventArgs&){
+	window.Closed([ownedWindowController, closedProc](const IInspectable& sender, const WindowEventArgs&){
+		// Close the windows presented from this one
+		WindowHelper(sender.as<Window>()).closeOwnedWindows();
+
 		// Call proc
 		if (closedProc)
 			closedProc();

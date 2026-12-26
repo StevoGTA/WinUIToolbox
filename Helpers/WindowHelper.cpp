@@ -14,6 +14,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <vector>
 
 #pragma comment(lib, "comctl32.lib")
 
@@ -240,6 +241,37 @@ WindowHelper& WindowHelper::centerOnScreen()
 			monitorInfo.rcWork.top +
 					((monitorInfo.rcWork.bottom - monitorInfo.rcWork.top) - (windowRect.bottom - windowRect.top)) / 2,
 			0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
+
+	return *this;
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+WindowHelper& WindowHelper::closeOwnedWindows()
+//----------------------------------------------------------------------------------------------------------------------
+{
+	// Setup
+	struct Info {
+		HWND				mOwnerHWND;
+		std::vector<HWND>	mOwnedHWNDs;
+	}	info{mInternals->mHWnd, {}};
+
+	// Collect owned windows
+	::EnumWindows(
+			[](HWND hWnd, LPARAM lParam) -> BOOL{
+				// Check owner
+				Info&	info = *(Info*) lParam;
+				if (::GetWindow(hWnd, GW_OWNER) == info.mOwnerHWND)
+					// Owned
+					info.mOwnedHWNDs.push_back(hWnd);
+
+				return TRUE;
+			},
+			(LPARAM) &info);
+
+	// Close each
+	for (HWND hWnd : info.mOwnedHWNDs)
+		// Close
+		::SendMessageW(hWnd, WM_CLOSE, 0, 0);
 
 	return *this;
 }

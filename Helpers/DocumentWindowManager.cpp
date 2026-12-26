@@ -108,6 +108,9 @@ void DocumentWindowManager::add(Window window, CloseRequestProc closeRequestProc
 			});
 	window.Closed(
 			[weakDocumentWindowInfo](const IInspectable& sender, const WindowEventArgs& windowEventArgs){
+				// Close the windows presented from this one
+				WindowHelper(sender.as<Window>()).closeOwnedWindows();
+
 				// Remove
 				sDocumentWindowInfos.erase(
 						std::remove(sDocumentWindowInfos.begin(), sDocumentWindowInfos.end(),

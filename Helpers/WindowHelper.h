@@ -39,6 +39,8 @@ class WindowHelper {
 
 					WindowHelper&	centerOnScreen();
 
+					WindowHelper&	closeOwnedWindows();
+
 	// Properties
 	private:
 		Internals*	mInternals;
