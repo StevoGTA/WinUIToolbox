@@ -32,47 +32,52 @@ class ComboBoxHelper : public ControlHelper<ComboBox, ComboBoxHelper> {
 
 	// Methods
 	public:
-									// Lifecycle methods
-		explicit					ComboBoxHelper(ComboBox comboBox, Options options = kOptionsNone);
-									ComboBoxHelper() : ComboBoxHelper(ComboBox()) {}
+											// Lifecycle methods
+		explicit							ComboBoxHelper(ComboBox comboBox, Options options = kOptionsNone);
+											ComboBoxHelper() : ComboBoxHelper(ComboBox()) {}
 
-									// Instance methods
-					ComboBoxHelper&	addItem(const winrt::hstring& displayName, const IInspectable& value,
-											bool isSelected = false);
-					ComboBoxHelper& addItem(const winrt::hstring& displayName, int value, bool isSelected = false)
-										{ return addItem(displayName, winrt::box_value<int>(value), isSelected); }
-					ComboBoxHelper& addItem(const winrt::hstring& displayName, std::function<void()> proc,
-											bool isSelected = false);
-					ComboBoxHelper& addItem(const winrt::hstring& string);
-					ComboBoxHelper& addSectionTitleItem(const winrt::hstring& title);
-					ComboBoxHelper& addSeparatorItem();
+											// Instance methods
+							ComboBoxHelper&	addItem(const winrt::hstring& displayName, const IInspectable& value,
+													bool isSelected = false);
+							ComboBoxHelper& addItem(const winrt::hstring& displayName, int value,
+													bool isSelected = false)
+												{ return addItem(displayName, winrt::box_value<int>(value),
+														isSelected); }
+							ComboBoxHelper& addItem(const winrt::hstring& displayName, std::function<void()> proc,
+													bool isSelected = false);
+							ComboBoxHelper& addItem(const winrt::hstring& string);
+							ComboBoxHelper& addSectionTitleItem(const winrt::hstring& title);
+							ComboBoxHelper& addSeparatorItem();
 
-					IInspectable	getSelectedValue() const;
-					int				getSelectedIntValue() const;
-					winrt::hstring	getText() const;
+							IInspectable	getSelectedValue() const;
+							int				getSelectedIntValue() const;
+							winrt::hstring	getText() const;
 
-					void			selectIndex(uint32_t index) const;
-					bool			selectItemWithTag(const winrt::hstring& string) const;
-					bool			selectItemWithTag(int value) const;
-					bool			selectItemWithTag(
-											std::function<bool(const IInspectable& value)> tagValueCompareProc) const;
+					const	ComboBoxHelper& selectIndex(uint32_t index) const;
+							bool			selectItemWithTag(const winrt::hstring& string) const;
+							bool			selectItemWithTag(int value) const;
+							bool			selectItemWithTag(
+													std::function<bool(const IInspectable& value)> tagValueCompareProc)
+													const;
+					const	ComboBoxHelper& clearSelection() const;
 
-					ComboBoxHelper& setDropDownOpenedProc(std::function<void()> proc);
+							ComboBoxHelper& setDropDownOpenedProc(std::function<void()> proc);
 
-					ComboBoxHelper& setEditable(bool editable = true);
+							ComboBoxHelper& setEditable(bool editable = true);
 
-					ComboBoxHelper& setItemChosenProc(std::function<void(const IInspectable& value)> proc);
+							ComboBoxHelper& setItemChosenProc(std::function<void(const IInspectable& value)> proc);
 
-					ComboBoxHelper& setSelectedValueChangedProc(std::function<void(const IInspectable& value)> proc);
-					ComboBoxHelper& setSelectedIntValueChangedProc(std::function<void(int value)> proc);
-					ComboBoxHelper& setSelectionChangedProc(std::function<void()> proc);
+							ComboBoxHelper& setSelectedValueChangedProc(
+													std::function<void(const IInspectable& value)> proc);
+							ComboBoxHelper& setSelectedIntValueChangedProc(std::function<void(int value)> proc);
+							ComboBoxHelper& setSelectionChangedProc(std::function<void()> proc);
 
-					ComboBoxHelper& setText(const winrt::hstring& text, bool addIfNotFound = true);
-					ComboBoxHelper& setTextChangedProc(std::function<void(const winrt::hstring& text)> proc);
+							ComboBoxHelper& setText(const winrt::hstring& text, bool addIfNotFound = true);
+							ComboBoxHelper& setTextChangedProc(std::function<void(const winrt::hstring& text)> proc);
 
-					ComboBox		getComboBox() const
-										{ return getControl(); }
+							ComboBox		getComboBox() const
+												{ return getControl(); }
 
-									// Class methods
-		static		bool			getIntFromTag(const IInspectable& tag, int& outInt);
+											// Class methods
+		static				bool			getIntFromTag(const IInspectable& tag, int& outInt);
 };

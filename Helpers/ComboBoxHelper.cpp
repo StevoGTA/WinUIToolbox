@@ -210,13 +210,15 @@ hstring ComboBoxHelper::getText() const
 }
 
 //----------------------------------------------------------------------------------------------------------------------
-void ComboBoxHelper::selectIndex(uint32_t index) const
+const ComboBoxHelper& ComboBoxHelper::selectIndex(uint32_t index) const
 //----------------------------------------------------------------------------------------------------------------------
 {
 	// Select index
 	sComboBoxInUpdate = getComboBox();
 	getComboBox().SelectedIndex(index);
 	sComboBoxInUpdate = nullptr;
+
+	return *this;
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -344,6 +346,18 @@ bool ComboBoxHelper::selectItemWithTag(std::function<bool(const IInspectable& va
 	}
 
 	return false;
+}
+
+//----------------------------------------------------------------------------------------------------------------------
+const ComboBoxHelper&  ComboBoxHelper::clearSelection() const
+//----------------------------------------------------------------------------------------------------------------------
+{
+	// Clear selection
+	sComboBoxInUpdate = getComboBox();
+	getComboBox().SelectedIndex(-1);
+	sComboBoxInUpdate = nullptr;
+
+	return *this;
 }
 
 //----------------------------------------------------------------------------------------------------------------------
