@@ -48,6 +48,8 @@ template <typename C, typename H> class ControlHelper : public FrameworkElementH
 
 					H&	setContent(const UIElement& uiElement)
 							{ getControl().Content(uiElement); return (H&) *this; }
+					H&	setContent(const winrt::hstring& text)
+							{ getControl().Content(winrt::box_value(text)); return (H&) *this; }
 
 					H&	setContentAsFontIcon(const winrt::param::hstring& glyph, double fontSize) const
 							{

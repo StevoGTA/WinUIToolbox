@@ -17,6 +17,7 @@ using Color = winrt::Windows::UI::Color;
 using FontStyle = winrt::Windows::UI::Text::FontStyle;
 using SolidColorBrush = winrt::Microsoft::UI::Xaml::Media::SolidColorBrush;
 using TextBlock = winrt::Microsoft::UI::Xaml::Controls::TextBlock;
+using TextTrimming = winrt::Microsoft::UI::Xaml::TextTrimming;
 using TextWrapping = winrt::Microsoft::UI::Xaml::TextWrapping;
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -55,6 +56,8 @@ class TextBlockHelper : public FrameworkElementHelper<TextBlock, TextBlockHelper
 
 					TextBlockHelper&	setText(const winrt::param::hstring& text)
 											{ getTextBlock().Text(text); return *this; }
+					TextBlockHelper&	setTextTrimming(TextTrimming textTrimming)
+											{ getTextBlock().TextTrimming(textTrimming); return *this; }
 					TextBlockHelper&	setTextWrapping(TextWrapping textWrapping)
 											{ getTextBlock().TextWrapping(textWrapping); return *this; }
 

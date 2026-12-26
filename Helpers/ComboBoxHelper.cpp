@@ -14,7 +14,6 @@ using namespace winrt::Microsoft::UI::Xaml;
 
 using CollectionChange = winrt::Windows::Foundation::Collections::CollectionChange;
 using ComboBoxItem = winrt::Microsoft::UI::Xaml::Controls::ComboBoxItem;
-using IPropertyValue = winrt::Windows::Foundation::IPropertyValue;
 using IVectorChangedEventArgs = winrt::Windows::Foundation::Collections::IVectorChangedEventArgs;
 using KeyEventHandler = winrt::Microsoft::UI::Xaml::Input::KeyEventHandler;
 using KeyRoutedEventArgs = winrt::Microsoft::UI::Xaml::Input::KeyRoutedEventArgs;
